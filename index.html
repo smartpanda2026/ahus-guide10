@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>aHUS · diagnostic & differential score · US/SI units</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, system-ui, sans-serif;
+            background: #f4f8fd;
+            padding: 1.5rem 1rem 3rem;
+            color: #0b1a2b;
+        }
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 2rem;
+            box-shadow: 0 20px 40px -12px rgba(0,20,40,0.2);
+            padding: 2rem 2rem 2.5rem;
+        }
+        h1 {
+            font-weight: 600;
+            font-size: 2rem;
+            letter-spacing: -0.02em;
+            color: #0b2a4a;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .subhead {
+            color: #2c5779;
+            font-weight: 500;
+            font-size: 1rem;
+            margin-top: -0.2rem;
+            margin-bottom: 1.8rem;
+            border-left: 4px solid #80b5dc;
+            padding-left: 1rem;
+            background: #eef5fa;
+            border-radius: 0 12px 12px 0;
+            line-height: 1.5;
+        }
+        .badge {
+            background: #d0e2f0;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 0.2rem 0.8rem;
+            color: #10436b;
+            letter-spacing: 0.3px;
+        }
+        .cutoff-indicator {
+            display: inline-block;
+            background: #fff3e0;
+            color: #e65100;
+            border-radius: 20px;
+            padding: 0.2rem 0.6rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-left: 0.5rem;
+        }
+        .patient-section {
+            background: #f0f6fb;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin: 1rem 0 2rem;
+            border: 1px solid #d5e4f0;
+        }
+        .patient-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 0.8rem;
+        }
+        .patient-field {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+        .patient-field label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #1b4965;
+        }
+        .patient-field input, .patient-field select {
+            padding: 0.5rem 0.8rem;
+            border: 1px solid #bdd3e6;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            background: white;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin: 1.5rem 0 2rem;
+        }
+        @media (max-width: 800px) {
+            .grid-2 { grid-template-columns: 1fr; gap: 1.8rem; }
+            .container { padding: 1.5rem; }
+            .patient-grid { grid-template-columns: 1fr; }
+        }
+        .card {
+            background: #f8fafc;
+            border-radius: 1.5rem;
+            padding: 1.5rem 1.5rem 1.8rem;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.02), 0 4px 12px rgba(0,20,40,0.05);
+            border: 1px solid #e2edf5;
+        }
+        .card h2 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #143750;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1.2rem;
+            flex-wrap: wrap;
+        }
+        .score-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            padding: 0.4rem 0;
+            border-bottom: 1px dashed #e2ecf5;
+        }
+        .score-row:last-child { border-bottom: 0; }
+        .score-label {
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: #1b3b57;
+        }
+        .btn {
+            background: #1d5b85;
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 0.5rem 1.4rem;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.15s;
+            box-shadow: 0 2px 6px rgba(26, 78, 120, 0.2);
+            border: 1px solid #3875a0;
+        }
+        .btn:hover { background: #134a70; transform: scale(0.97); }
+        .btn-outline {
+            background: transparent;
+            color: #1d5b85;
+            border: 1px solid #b4cfe5;
+            box-shadow: none;
+        }
+        .btn-outline:hover { background: #e7f0f8; }
+        .btn-print {
+            background: #2c7a4b;
+            border-color: #3d8b5e;
+        }
+        .btn-print:hover { background: #1f5e37; }
+        .btn-save {
+            background: #b8860b;
+            border-color: #c9971a;
+        }
+        .btn-save:hover { background: #8b6914; }
+        .btn-info {
+            background: #6c5ce7;
+            border-color: #7d6ef0;
+        }
+        .btn-info:hover { background: #5a4bd1; }
+        .btn-treatment {
+            background: #e17055;
+            border-color: #f08a6e;
+        }
+        .btn-treatment:hover { background: #d15a3d; }
+        .btn-prophylaxis {
+            background: #00b894;
+            border-color: #00c9a7;
+        }
+        .btn-prophylaxis:hover { background: #00a381; }
+        .flex-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.8rem;
+            margin: 1rem 0 0.2rem;
+        }
+        select {
+            background: white;
+            border: 1px solid #c8dae9;
+            border-radius: 30px;
+            padding: 0.25rem 0.8rem;
+            font-weight: 500;
+            color: #0e3b5e;
+            font-size: 0.85rem;
+            outline: none;
+        }
+        .result-badge {
+            display: inline-block;
+            background: #dbeafe;
+            border-radius: 30px;
+            padding: 0.2rem 1.2rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        .interpretation {
+            background: #e5f0fa;
+            border-radius: 1rem;
+            padding: 0.7rem 1.2rem;
+            margin-top: 0.8rem;
+            border-left: 4px solid #3078a8;
+        }
+        .interpretation strong { color: #00416b; }
+        .differential-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 0.8rem;
+            margin: 0.8rem 0;
+        }
+        .diff-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 0.6rem 1rem;
+            border: 1px solid #dce8f2;
+            font-size: 0.85rem;
+        }
+        .diff-card strong { color: #143750; }
+        .diff-card .prob {
+            display: inline-block;
+            background: #e5eff7;
+            border-radius: 30px;
+            padding: 0.1rem 0.8rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+        .unit-toggle {
+            background: #eef4fa;
+            border-radius: 2rem;
+            padding: 0.2rem 0.4rem;
+            display: inline-flex;
+            gap: 0.2rem;
+            border: 1px solid #c8dae9;
+        }
+        .unit-toggle button {
+            background: transparent;
+            border: none;
+            padding: 0.3rem 1rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            color: #2c5779;
+            transition: 0.1s;
+        }
+        .unit-toggle button.active {
+            background: #1d5b85;
+            color: white;
+            box-shadow: 0 2px 6px rgba(26,78,120,0.2);
+        }
+        .unit-toggle button:hover:not(.active) { background: #dce8f2; }
+        .inline-unit {
+            font-size: 0.7rem;
+            color: #3b6180;
+            font-weight: 400;
+        }
+        .dual-unit {
+            font-size: 0.7rem;
+            color: #e65100;
+            font-weight: 500;
+            margin-left: 0.3rem;
+        }
+        .saved-scores {
+            background: #f8fafc;
+            border-radius: 1rem;
+            padding: 1rem;
+            margin-top: 1rem;
+            border: 1px solid #dce8f2;
+        }
+        .saved-score-item {
+            background: white;
+            border-radius: 0.8rem;
+            padding: 0.8rem;
+            margin: 0.5rem 0;
+            border-left: 4px solid #3078a8;
+            font-size: 0.9rem;
+        }
+        .score-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #0c3b5e;
+        }
+        .testing-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 1.8rem;
+            padding: 1.8rem;
+            margin: 1.5rem 0;
+        }
+        .testing-section h3 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 1.2rem;
+        }
+        .testing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+        .testing-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 1rem;
+            padding: 1.2rem;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .testing-card h4 {
+            font-size: 1.1rem;
+            margin-bottom: 0.8rem;
+            font-weight: 600;
+        }
+        .testing-card ul {
+            list-style: none;
+            padding: 0;
+        }
+        .testing-card li {
+            padding: 0.3rem 0;
+            font-size: 0.9rem;
+            opacity: 0.95;
+        }
+        .treatment-section {
+            background: #fff3e0;
+            border-radius: 1.8rem;
+            padding: 1.8rem;
+            margin: 1.5rem 0;
+            border: 2px solid #ffb74d;
+        }
+        .prophylaxis-section {
+            background: #e8f5e9;
+            border-radius: 1.8rem;
+            padding: 1.8rem;
+            margin: 1.5rem 0;
+            border: 2px solid #81c784;
+        }
+        .treatment-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        .treatment-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .treatment-card h4 {
+            color: #e65100;
+            margin-bottom: 0.8rem;
+            font-weight: 600;
+        }
+        .prophylaxis-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .prophylaxis-card h4 {
+            color: #2e7d32;
+            margin-bottom: 0.8rem;
+            font-weight: 600;
+        }
+        .treatment-duration {
+            display: inline-block;
+            background: #ffe0b2;
+            color: #e65100;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        .prophylaxis-badge {
+            display: inline-block;
+            background: #c8e6c9;
+            color: #2e7d32;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        @media print {
+            body { background: white; padding: 0; }
+            .container { box-shadow: none; border-radius: 0; padding: 1rem; }
+            .no-print { display: none !important; }
+            .patient-section { border: 2px solid #333; }
+            .card, .saved-scores { border: 1px solid #999; }
+            .btn, .unit-toggle, select { display: none; }
+            input, select { border: none; background: transparent; }
+            .testing-section, .treatment-section, .prophylaxis-section { border: 2px solid #333; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div style="display: flex; justify-content: space-between; flex-wrap: wrap; align-items: flex-start;">
+        <div>
+            <h1>🔬 aHUS · diagnostic decision support</h1>
+            <div class="subhead">Integrated scores · differential diagnosis · complement & genetic workup</div>
+        </div>
+        <div style="display: flex; gap: 0.8rem; align-items: center; flex-wrap: wrap; margin-top: 0.3rem;" class="no-print">
+            <span class="badge" style="margin-top: 0;">based on Fakhouri et al. Blood 2023</span>
+            <div class="unit-toggle" id="unitToggle">
+                <button class="active" data-unit="us">US</button>
+                <button data-unit="si">SI</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Patient Parameters -->
+    <div class="patient-section">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+            <h3 style="font-weight: 600; color: #143750; font-size: 1.1rem;">👤 Patient Parameters</h3>
+            <span class="badge no-print">for documentation & print</span>
+        </div>
+        <div class="patient-grid">
+            <div class="patient-field">
+                <label for="patientName">Patient Name</label>
+                <input type="text" id="patientName" placeholder="Last name, First name">
+            </div>
+            <div class="patient-field">
+                <label for="patientMRN">MRN / ID</label>
+                <input type="text" id="patientMRN" placeholder="Medical record number">
+            </div>
+            <div class="patient-field">
+                <label for="patientDOB">Date of Birth</label>
+                <input type="date" id="patientDOB">
+            </div>
+            <div class="patient-field">
+                <label for="patientSex">Sex</label>
+                <select id="patientSex">
+                    <option value="">Select...</option>
+                    <option value="Female">Female</option>
+                    <option value="Male">Male</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <div class="patient-field">
+                <label for="patientLocation">Location / Unit</label>
+                <input type="text" id="patientLocation" placeholder="e.g., ICU, Nephrology">
+            </div>
+            <div class="patient-field">
+                <label for="patientDate">Assessment Date</label>
+                <input type="date" id="patientDate">
+            </div>
+        </div>
+    </div>
+
+    <!-- Two columns: French + PLASMIC -->
+    <div class="grid-2">
+        <!-- French score -->
+        <div class="card">
+            <h2>🇫🇷 Modified French score <span class="badge">TTP if score ≥ 2</span><span class="cutoff-indicator">CUTOFF: ≥ 2</span></h2>
+            <div style="background: #fff3e0; border-radius: 0.8rem; padding: 0.5rem 1rem; margin-bottom: 1rem; border-left: 4px solid #ff9800;">
+                <strong>≥ 2 points → HIGH TTP probability</strong> · < 2 points → LOW TTP probability
+            </div>
+            <div style="background: white; border-radius: 1rem; padding: 0.8rem 1.2rem; border: 1px solid #dce8f2;">
+                <div class="score-row">
+                    <span class="score-label">Serum creatinine <span class="inline-unit" id="frenchCrLabel">2.2 mg/dL</span><span class="dual-unit" id="frenchCrDual">(194 µmol/L)</span></span>
+                    <select id="frenchCr">
+                        <option value="0">No (0)</option>
+                        <option value="1" selected>Yes (+1)</option>
+                    </select>
+                </div>
+                <div class="score-row">
+                    <span class="score-label">Platelet count <span class="inline-unit" id="frenchPltLabel">30 G/L</span></span>
+                    <select id="frenchPlt">
+                        <option value="0">No (0)</option>
+                        <option value="1" selected>Yes (+1)</option>
+                    </select>
+                </div>
+                <div class="score-row">
+                    <span class="score-label">UPCR <span class="inline-unit" id="frenchUpcrLabel">1.2 g/g</span></span>
+                    <select id="frenchUpcr">
+                        <option value="0">No (0)</option>
+                        <option value="1" selected>Yes (+1)</option>
+                    </select>
+                </div>
+            </div>
+            <div style="margin-top: 1.2rem; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem;">
+                <div><span style="font-weight: 500;">Score: </span><span class="score-number" id="frenchScoreDisplay">3</span></div>
+                <span class="result-badge" id="frenchResult">high TTP probability</span>
+            </div>
+            <div class="interpretation" id="frenchInterp">
+                <strong>⏳ interpretation:</strong> Score ≥2 suggests ADAMTS13 deficiency (TTP). NPV >90%.
+            </div>
+        </div>
+
+        <!-- PLASMIC score -->
+        <div class="card">
+            <h2>🩸 PLASMIC score <span class="badge">TTP if score ≥ 6</span><span class="cutoff-indicator">CUTOFF: ≥ 6</span></h2>
+            <div style="background: #fff3e0; border-radius: 0.8rem; padding: 0.5rem 1rem; margin-bottom: 1rem; border-left: 4px solid #ff9800;">
+                <strong>≥ 6 points → HIGH TTP probability</strong> · 5 points → INTERMEDIATE · ≤ 4 points → LOW TTP probability
+            </div>
+            <div style="background: white; border-radius: 1rem; padding: 0.8rem 1.2rem; border: 1px solid #dce8f2;">
+                <div class="score-row"><span class="score-label">Platelet count <span class="inline-unit" id="plasmicPltLabel">30 G/L</span></span><select id="plasmicPlt"><option value="0">No</option><option value="1" selected>Yes</option></select></div>
+                <div class="score-row"><span class="score-label">Hemolysis (LDH > ULN, schistocytes)</span><select id="plasmicHemolysis"><option value="0">No</option><option value="1" selected>Yes</option></select></div>
+                <div class="score-row"><span class="score-label">No active cancer</span><select id="plasmicCancer"><option value="0">Active cancer</option><option value="1" selected>No active cancer</option></select></div>
+                <div class="score-row"><span class="score-label">No transplant</span><select id="plasmicTransplant"><option value="0">Transplant</option><option value="1" selected>No transplant</option></select></div>
+                <div class="score-row"><span class="score-label">MCV < 90 fL</span><select id="plasmicMcv"><option value="0">No</option><option value="1" selected>Yes</option></select></div>
+                <div class="score-row"><span class="score-label">INR < 1.5</span><select id="plasmicInr"><option value="0">No</option><option value="1" selected>Yes</option></select></div>
+                <div class="score-row"><span class="score-label">Creatinine <span class="inline-unit" id="plasmicCrLabel">2.0 mg/dL</span><span class="dual-unit" id="plasmicCrDual">(177 µmol/L)</span></span><select id="plasmicCr"><option value="0">No</option><option value="1" selected>Yes</option></select></div>
+            </div>
+            <div style="margin-top: 1.2rem; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem;">
+                <div><span style="font-weight: 500;">Score: </span><span class="score-number" id="plasmicScoreDisplay">7</span></div>
+                <span class="result-badge" id="plasmicResult">high probability TTP</span>
+            </div>
+            <div class="interpretation" id="plasmicInterp">
+                <strong>⏳ interpretation:</strong> Score ≥6 → high likelihood of severe ADAMTS13 deficiency.
+            </div>
+        </div>
+    </div>
+
+    <!-- aHUS specific score -->
+    <div style="background: #eef4fa; border-radius: 1.8rem; padding: 1.5rem 1.8rem; margin: 1rem 0 1.5rem; border: 1px solid #d2e2ef;">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;">
+            <h3 style="font-weight: 600; color: #143750; font-size: 1.2rem;">🎯 aHUS probability score (vs. hypertensive emergency & other TMAs)</h3>
+            <span class="badge" style="background: #b3cee6;">based on Figure 2 · weighted</span>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem 2rem; margin-top: 1rem;">
+            <div><span class="score-label">Female</span> <select id="ahusSex"><option value="0">No (0)</option><option value="1">Yes (+1)</option></select></div>
+            <div><span class="score-label">Age < 45 years</span> <select id="ahusAge"><option value="0">No (0)</option><option value="1">Yes (+1)</option></select></div>
+            <div><span class="score-label">Family history of aHUS</span> <select id="ahusFam"><option value="0">No (0)</option><option value="4">Yes (+4)</option></select></div>
+            <div><span class="score-label">No prior hypertension / no LVH</span> <select id="ahusLvh"><option value="0">No (0)</option><option value="1">Yes (+1)</option></select></div>
+            <div><span class="score-label">Dialysis requirement at presentation</span> <select id="ahusDialysis"><option value="0">No (0)</option><option value="1">Yes (+1)</option></select></div>
+            <div><span class="score-label">Low C3 plasma level</span> <select id="ahusC3"><option value="0">No (0)</option><option value="2">Yes (+2)</option></select></div>
+            <div><span class="score-label">Rapid TMA resolution after BP control (<48h)</span> <select id="ahusRapid"><option value="0">No (0)</option><option value="-2">Yes (-2)</option></select></div>
+            <div><span class="score-label">Persistent low factor H / I levels</span> <select id="ahusFactor"><option value="0">No (0)</option><option value="3">Yes (+3)</option></select></div>
+        </div>
+        <div style="margin-top: 1.2rem; display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem;">
+            <div><span style="font-weight: 600;">aHUS score: </span><span class="score-number" id="ahusScoreDisplay">0</span></div>
+            <span class="result-badge" id="ahusResult">intermediate</span>
+            <span style="font-size: 0.85rem; color: #1f5c84;">higher score → more likely aHUS</span>
+        </div>
+        <div class="interpretation" id="ahusInterp">
+            <strong>📌 interpretation:</strong> Use this score to differentiate aHUS from malignant hypertension and other causes of TMA. Score ≥6 suggests aHUS.
+        </div>
+    </div>
+
+    <!-- Diagnostic Testing Section -->
+    <div class="testing-section">
+        <h3>🔬 Comprehensive Diagnostic Testing for aHUS</h3>
+        <div class="testing-grid">
+            <div class="testing-card">
+                <h4>🧬 Genetic Testing (Essential)</h4>
+                <ul>
+                    <li><strong>CFH</strong> – most common mutation (20-30%)</li>
+                    <li><strong>CD46 (MCP)</strong> – 5-10% of cases</li>
+                    <li><strong>CFI</strong> – 5-10% of cases</li>
+                    <li><strong>C3</strong> – 2-10% of cases</li>
+                    <li><strong>CFB</strong> – 1-4% of cases</li>
+                    <li><strong>DGKε</strong> – rare, associated with aHUS</li>
+                    <li><strong>THBD</strong> – thrombomodulin variants</li>
+                    <li><strong>Autoantibodies to Factor H</strong> – 5-10%</li>
+                </ul>
+                <div style="margin-top: 0.8rem; background: rgba(255,255,255,0.2); padding: 0.5rem; border-radius: 0.5rem;">
+                    <strong>⏱️ Turnaround:</strong> 2-8 weeks (send early!)
+                </div>
+            </div>
+            <div class="testing-card">
+                <h4>🧪 Functional Biomarkers</h4>
+                <ul>
+                    <li><strong>sC5b-9 (MAC)</strong> – complement activation</li>
+                    <li><strong>CH50 / AP50</strong> – total/alternative pathway</li>
+                    <li><strong>C3, C4</strong> – low C3 in 30% of aHUS</li>
+                    <li><strong>Factor H, I, B levels</strong> – quantitative</li>
+                    <li><strong>Modified Ham test</strong> – complement activation</li>
+                    <li><strong>ADAMTS13 activity</strong> – rule out TTP</li>
+                    <li><strong>Anti-Factor H antibodies</strong> – DEAP-HUS</li>
+                </ul>
+                <div style="margin-top: 0.8rem; background: rgba(255,255,255,0.2); padding: 0.5rem; border-radius: 0.5rem;">
+                    <strong>⏱️ Turnaround:</strong> 1-5 days for most
+                </div>
+            </div>
+            <div class="testing-card">
+                <h4>📋 Other Essential Tests</h4>
+                <ul>
+                    <li><strong>ADAMTS13 activity</strong> – <10% = TTP</li>
+                    <li><strong>Shiga toxin PCR</strong> – rule out STEC-HUS</li>
+                    <li><strong>Homocysteine</strong> – >100 µmol/L = CblC</li>
+                    <li><strong>Kidney biopsy</strong> – TMA pattern</li>
+                    <li><strong>Pregnancy test</strong> – HELLP syndrome</li>
+                    <li><strong>HIV, CMV, EBV</strong> – secondary TMA</li>
+                </ul>
+            </div>
+        </div>
+        <div class="no-print" style="margin-top: 1rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <button class="btn btn-info" onclick="alert('Genetic testing should be sent at diagnosis. Results guide long-term management and transplant decisions.')">📋 Testing Protocol</button>
+            <button class="btn btn-info" onclick="alert('Critical: Send ADAMTS13 activity, Shiga toxin, and complement panel simultaneously. Do not delay treatment while awaiting results.')">⚠️ Urgent Testing</button>
+        </div>
+    </div>
+
+    <!-- Prophylaxis Section -->
+    <div class="prophylaxis-section">
+        <h3 style="color: #2e7d32; font-weight: 700;">💉 Prophylaxis & Vaccination Before Eculizumab</h3>
+        <div class="treatment-grid">
+            <div class="prophylaxis-card">
+                <h4>🦠 Meningococcal Prophylaxis</h4>
+                <p><strong>Vaccines:</strong></p>
+                <ul style="padding-left: 1rem; font-size: 0.9rem;">
+                    <li><strong>MenACWY (Menveo, Menactra)</strong> – 2 doses, 8 weeks apart</li>
+                    <li><strong>MenB (Bexsero, Trumenba)</strong> – 2-3 doses</li>
+                </ul>
+                <p style="margin-top: 0.5rem;"><strong>Antibiotic prophylaxis:</strong></p>
+                <ul style="padding-left: 1rem; font-size: 0.9rem;">
+                    <li>Penicillin V 250-500mg BID (adults)</li>
+                    <li>Amoxicillin 250mg daily (children)</li>
+                    <li>Ciprofloxacin 500mg daily (if penicillin-allergic)</li>
+                    <li>Continue for ≥2 weeks after vaccination</li>
+                </ul>
+                <span class="prophylaxis-badge">Start ≥2 weeks before eculizumab</span>
+            </div>
+            <div class="prophylaxis-card">
+                <h4>🦠 Encapsulated Bacteria</h4>
+                <p><strong>Pneumococcal:</strong></p>
+                <ul style="padding-left: 1rem; font-size: 0.9rem;">
+                    <li>PCV13 (Prevnar 13) first</li>
+                    <li>PPSV23 (Pneumovax) ≥8 weeks later</li>
+                </ul>
+                <p style="margin-top: 0.5rem;"><strong>Haemophilus influenzae type b:</strong></p>
+                <ul style="padding-left: 1rem; font-size: 0.9rem;">
+                    <li>Hib vaccine (ActHIB, Hiberix)</li>
+                    <li>Single dose for adults</li>
+                </ul>
+                <span class="prophylaxis-badge">Complete before starting therapy</span>
+            </div>
+            <div class="prophylaxis-card">
+                <h4>📋 Vaccination Schedule</h4>
+                <p><strong>Timeline:</strong></p>
+                <ul style="padding-left: 1rem; font-size: 0.9rem;">
+                    <li><strong>Day 0:</strong> MenACWY + MenB + PCV13</li>
+                    <li><strong>Week 8:</strong> MenACWY booster + PPSV23</li>
+                    <li><strong>Week 16:</strong> MenB booster (if 3-dose series)</li>
+                </ul>
+                <p style="margin-top: 0.5rem;"><strong>If urgent treatment needed:</strong></p>
+                <ul style="padding-left: 1rem; font-size: 0.9rem;">
+                    <li>Give vaccines and start antibiotics immediately</li>
+                    <li>Start eculizumab same day</li>
+                    <li>Continue antibiotics for 4 weeks</li>
+                </ul>
+            </div>
+            <div class="prophylaxis-card">
+                <h4>⚠️ Monitoring & Precautions</h4>
+                <ul style="padding-left: 1rem; font-size: 0.9rem;">
+                    <li><strong>Patient education:</strong> Seek immediate care for fever</li>
+                    <li><strong>Alert card:</strong> Carry eculizumab alert card</li>
+                    <li><strong>Breakthrough infections:</strong> Can occur despite vaccination</li>
+                    <li><strong>Travel:</strong> Additional prophylaxis for endemic areas</li>
+                    <li><strong>Boosters:</strong> Follow local guidelines for immunocompromised</li>
+                </ul>
+                <span class="prophylaxis-badge">Lifelong vigilance required</span>
+            </div>
+        </div>
+        <div class="no-print" style="margin-top: 1rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <button class="btn btn-prophylaxis" onclick="alert('If eculizumab must be started urgently (<2 weeks), give vaccines + antibiotics immediately. Continue antibiotics for at least 4 weeks post-vaccination.')">🚨 Emergency Prophylaxis</button>
+            <button class="btn btn-prophylaxis" onclick="alert('For patients >65 years or asplenic: Ensure pneumococcal, meningococcal, and Hib vaccines are current. Consider lifelong penicillin prophylaxis.')">👴 High-Risk Protocol</button>
+        </div>
+    </div>
+
+    <!-- Treatment Duration Section -->
+    <div class="treatment-section">
+        <h3 style="color: #e65100; font-weight: 700;">💊 Eculizumab Treatment Duration</h3>
+        <div class="treatment-grid">
+            <div class="treatment-card">
+                <h4>🎯 Standard aHUS Treatment</h4>
+                <p><strong>Initial:</strong> 900mg IV weekly × 4 weeks</p>
+                <p><strong>Maintenance:</strong> 1200mg IV q2weeks</p>
+                <span class="treatment-duration">Duration: ≥6-12 months minimum</span>
+                <p style="margin-top: 0.5rem; font-size: 0.9rem;">Continue until hematologic remission (platelets >150, LDH normal) for ≥12 weeks</p>
+            </div>
+            <div class="treatment-card">
+                <h4>🔍 With Genetic Mutation</h4>
+                <p><strong>CFH, CFI, C3, CFB mutations:</strong> Consider lifelong therapy</p>
+                <p><strong>CD46 (MCP) mutation:</strong> May attempt discontinuation</p>
+                <p><strong>Anti-FH antibodies:</strong> Treat with immunosuppression + eculizumab</p>
+                <span class="treatment-duration">Often lifelong for CFH/CFI</span>
+            </div>
+            <div class="treatment-card">
+                <h4>🔄 Renal Transplant</h4>
+                <p><strong>Pre-transplant:</strong> Start eculizumab if genetic risk</p>
+                <p><strong>Post-transplant:</strong> Continue indefinitely if CFH/CFI mutation</p>
+                <p><strong>CD46 mutation:</strong> May not need prophylaxis</p>
+                <span class="treatment-duration">Individualize based on genetics</span>
+            </div>
+            <div class="treatment-card">
+                <h4>📊 Monitoring for Discontinuation</h4>
+                <p>• Stable renal function ≥6 months</p>
+                <p>• No TMA signs ≥12 weeks</p>
+                <p>• Normal complement levels</p>
+                <p>• No precipitating factors</p>
+                <span class="treatment-duration">Close monitoring q2-4 weeks after stop</span>
+            </div>
+        </div>
+        <div class="no-print" style="margin-top: 1rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <button class="btn btn-treatment" onclick="alert('Eculizumab is typically continued for at least 6-12 months. Discontinuation can be considered in patients with CD46 mutations, no identified mutation, or complete remission without relapse risk factors.')">📅 Treatment Duration Guide</button>
+            <button class="btn btn-treatment" onclick="alert('Ravulizumab (Ultomiris) is an alternative: 2700mg IV loading, then 3300mg IV q8weeks. Longer half-life, less frequent dosing.')">🆕 Ravulizumab Option</button>
+        </div>
+    </div>
+
+    <!-- Differential diagnosis table -->
+    <div style="background: white; border-radius: 1.5rem; padding: 1.2rem 1.5rem; border: 1px solid #dce8f2; margin: 0.5rem 0 1.2rem;">
+        <h4 style="font-weight: 600; color: #143750; margin-bottom: 0.6rem;">🧩 Differential Diagnosis · Key Features</h4>
+        <div class="differential-grid">
+            <div class="diff-card"><strong>aHUS</strong> <span class="prob">complement-mediated</span><br>• thrombocytopenia, MAHA, AKI<br>• low C3 (30%) • genetic variants<br>• response to C5 blockade</div>
+            <div class="diff-card"><strong>Hypertensive emergency</strong> <span class="prob">overlap with aHUS</span><br>• BP >180/120 • LVH common<br>• rapid TMA resolution with BP control<br>• no complement gene variants</div>
+            <div class="diff-card"><strong>TTP</strong> <span class="prob">ADAMTS13 deficiency</span><br>• severe thrombocytopenia<br>• neurological symptoms<br>• ADAMTS13 <10%<br>• French/PLASMIC score high</div>
+            <div class="diff-card"><strong>STEC-HUS</strong> <span class="prob">Shiga toxin</span><br>• diarrhea (often bloody)<br>• stool PCR positive<br>• usually children • self-limited</div>
+            <div class="diff-card"><strong>Secondary HUS</strong> <span class="prob">drugs, malignancy, autoimmune</span><br>• associated condition<br>• variable complement activation<br>• limited response to C5 blockade</div>
+            <div class="diff-card"><strong>CblC deficiency</strong> <span class="prob">methylmalonic aciduria</span><br>• homocysteine >100 µmol/L<br>• young adults • genetic testing<br>• treat with hydroxocobalamin</div>
+        </div>
+    </div>
+
+    <!-- Action buttons -->
+    <div class="flex-row no-print" style="margin-top: 1.5rem; justify-content: center; gap: 1rem;">
+        <button class="btn" id="updateAllBtn">⟳ Update Scores</button>
+        <button class="btn btn-save" id="saveScoreBtn">💾 Save Current Assessment</button>
+        <button class="btn btn-print" id="printBtn">🖨️ Print / Save as PDF</button>
+        <button class="btn btn-outline" id="resetAllBtn">Reset Defaults</button>
+    </div>
+
+    <!-- Saved scores section -->
+    <div class="saved-scores no-print" id="savedScoresSection" style="display: none;">
+        <h4 style="font-weight: 600; color: #143750; margin-bottom: 0.8rem;">📋 Saved Assessments</h4>
+        <div id="savedScoresList"></div>
+        <button class="btn btn-outline btn-small" id="clearSavedBtn" style="margin-top: 0.5rem;">Clear All Saved</button>
+    </div>
+
+    <!-- Clinical action summary -->
+    <div class="highlight-box" style="margin-top: 1.5rem; background: #f2f8fe; border-radius: 1.2rem; padding: 1rem 1.4rem; border: 1px solid #cfe0ed;">
+        <h4 style="font-weight: 600; color: #143750; margin-bottom: 0.8rem;">🧭 Clinical Action Based on Integrated Scores</h4>
+        <div style="display: flex; flex-wrap: wrap; gap: 1rem;">
+            <div style="background: white; border-radius: 1rem; padding: 0.8rem 1.2rem; flex: 1; min-width: 150px;">
+                <div><span style="font-weight: 600;">French ≥2</span> or <span style="font-weight: 600;">PLASMIC ≥6</span></div>
+                <div style="font-size: 0.9rem;">→ <strong>start plasma exchange</strong> · TTP until proven otherwise</div>
+            </div>
+            <div style="background: white; border-radius: 1rem; padding: 0.8rem 1.2rem; flex: 1; min-width: 150px;">
+                <div><span style="font-weight: 600;">French <2</span> and <span style="font-weight: 600;">PLASMIC ≤4</span> and <span style="font-weight: 600;">aHUS score ≥6</span></div>
+                <div style="font-size: 0.9rem;">→ <strong>start C5 blockade</strong> · aHUS highly probable</div>
+            </div>
+            <div style="background: white; border-radius: 1rem; padding: 0.8rem 1.2rem; flex: 1; min-width: 150px;">
+                <div><span style="font-weight: 600;">discordant / intermediate</span></div>
+                <div style="font-size: 0.9rem;">→ check ADAMTS13, complement genetics, kidney biopsy</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // --- Unit toggle ---
+        let currentUnit = 'us';
+        const unitToggle = document.getElementById('unitToggle');
+        const unitButtons = unitToggle.querySelectorAll('button');
+
+        // Labels
+        const frenchCrLabel = document.getElementById('frenchCrLabel');
+        const frenchPltLabel = document.getElementById('frenchPltLabel');
+        const frenchUpcrLabel = document.getElementById('frenchUpcrLabel');
+        const plasmicPltLabel = document.getElementById('plasmicPltLabel');
+        const plasmicCrLabel = document.getElementById('plasmicCrLabel');
+        const frenchCrDual = document.getElementById('frenchCrDual');
+        const plasmicCrDual = document.getElementById('plasmicCrDual');
+
+        const allSelects = document.querySelectorAll('select');
+
+        // DOM refs
+        const frenchCr = document.getElementById('frenchCr');
+        const frenchPlt = document.getElementById('frenchPlt');
+        const frenchUpcr = document.getElementById('frenchUpcr');
+        const frenchScoreDisplay = document.getElementById('frenchScoreDisplay');
+        const frenchResult = document.getElementById('frenchResult');
+        const frenchInterp = document.getElementById('frenchInterp');
+
+        const plasmicPlt = document.getElementById('plasmicPlt');
+        const plasmicHemolysis = document.getElementById('plasmicHemolysis');
+        const plasmicCancer = document.getElementById('plasmicCancer');
+        const plasmicTransplant = document.getElementById('plasmicTransplant');
+        const plasmicMcv = document.getElementById('plasmicMcv');
+        const plasmicInr = document.getElementById('plasmicInr');
+        const plasmicCr = document.getElementById('plasmicCr');
+        const plasmicScoreDisplay = document.getElementById('plasmicScoreDisplay');
+        const plasmicResult = document.getElementById('plasmicResult');
+        const plasmicInterp = document.getElementById('plasmicInterp');
+
+        const ahusSex = document.getElementById('ahusSex');
+        const ahusAge = document.getElementById('ahusAge');
+        const ahusFam = document.getElementById('ahusFam');
+        const ahusLvh = document.getElementById('ahusLvh');
+        const ahusDialysis = document.getElementById('ahusDialysis');
+        const ahusC3 = document.getElementById('ahusC3');
+        const ahusRapid = document.getElementById('ahusRapid');
+        const ahusFactor = document.getElementById('ahusFactor');
+        const ahusScoreDisplay = document.getElementById('ahusScoreDisplay');
+        const ahusResult = document.getElementById('ahusResult');
+        const ahusInterp = document.getElementById('ahusInterp');
+
+        // Patient fields
+        const patientName = document.getElementById('patientName');
+        const patientMRN = document.getElementById('patientMRN');
+        const patientDOB = document.getElementById('patientDOB');
+        const patientSex = document.getElementById('patientSex');
+        const patientLocation = document.getElementById('patientLocation');
+        const patientDate = document.getElementById('patientDate');
+
+        // Saved scores
+        const savedScoresSection = document.getElementById('savedScoresSection');
+        const savedScoresList = document.getElementById('savedScoresList');
+        const clearSavedBtn = document.getElementById('clearSavedBtn');
+
+        // --- Unit functions ---
+        function updateUnits(unit) {
+            currentUnit = unit;
+            unitButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.unit === unit));
+            if (unit === 'us') {
+                frenchCrLabel.textContent = '2.2 mg/dL';
+                frenchCrDual.textContent = '(194 µmol/L)';
+                frenchPltLabel.textContent = '30 G/L (30,000/µL)';
+                frenchUpcrLabel.textContent = '1.2 g/g';
+                plasmicPltLabel.textContent = '30 G/L (30,000/µL)';
+                plasmicCrLabel.textContent = '2.0 mg/dL';
+                plasmicCrDual.textContent = '(177 µmol/L)';
+            } else {
+                frenchCrLabel.textContent = '194 µmol/L';
+                frenchCrDual.textContent = '(2.2 mg/dL)';
+                frenchPltLabel.textContent = '30 × 10⁹/L';
+                frenchUpcrLabel.textContent = '120 mg/mmol';
+                plasmicPltLabel.textContent = '30 × 10⁹/L';
+                plasmicCrLabel.textContent = '177 µmol/L';
+                plasmicCrDual.textContent = '(2.0 mg/dL)';
+            }
+            updateAll();
+        }
+
+        // --- Score calc ---
+        function computeFrench() {
+            return (parseInt(frenchCr.value)||0) + (parseInt(frenchPlt.value)||0) + (parseInt(frenchUpcr.value)||0);
+        }
+        function computePlasmic() {
+            return (parseInt(plasmicPlt.value)||0) + (parseInt(plasmicHemolysis.value)||0) + (parseInt(plasmicCancer.value)||0) + 
+                   (parseInt(plasmicTransplant.value)||0) + (parseInt(plasmicMcv.value)||0) + (parseInt(plasmicInr.value)||0) + 
+                   (parseInt(plasmicCr.value)||0);
+        }
+        function computeAhus() {
+            return (parseInt(ahusSex.value)||0) + (parseInt(ahusAge.value)||0) + (parseInt(ahusFam.value)||0) + 
+                   (parseInt(ahusLvh.value)||0) + (parseInt(ahusDialysis.value)||0) + (parseInt(ahusC3.value)||0) + 
+                   (parseInt(ahusRapid.value)||0) + (parseInt(ahusFactor.value)||0);
+        }
+
+        function updateFrench() {
+            const score = computeFrench();
+            frenchScoreDisplay.textContent = score;
+            let result, interp;
+            if (score >= 2) { result = '⚠️ HIGH TTP probability (≥2)'; interp = 'Score ≥2: strongly suspect ADAMTS13 deficiency. Start plasma exchange immediately.'; }
+            else if (score === 1) { result = '🔶 INTERMEDIATE (1 point)'; interp = 'Score 1: TTP possible but lower probability. Consider ADAMTS13 testing.'; }
+            else { result = '✅ LOW TTP probability (<2)'; interp = 'Score <2: low likelihood of TTP. aHUS more probable.'; }
+            frenchResult.textContent = result;
+            frenchInterp.innerHTML = `<strong>⏳ interpretation:</strong> ${interp}`;
+        }
+
+        function updatePlasmic() {
+            const score = computePlasmic();
+            plasmicScoreDisplay.textContent = score;
+            let result, interp;
+            if (score >= 6) { result = '⚠️ HIGH TTP probability (≥6)'; interp = 'Score ≥6: high likelihood of severe ADAMTS13 deficiency. Start plasma exchange immediately.'; }
+            else if (score === 5) { result = '🔶 INTERMEDIATE (5 points)'; interp = 'Score 5: intermediate risk. ADAMTS13 testing is crucial.'; }
+            else { result = '✅ LOW TTP probability (≤4)'; interp = 'Score ≤4: low probability of TTP. Consider aHUS diagnosis.'; }
+            plasmicResult.textContent = result;
+            plasmicInterp.innerHTML = `<strong>⏳ interpretation:</strong> ${interp}`;
+        }
+
+        function updateAhus() {
+            const score = computeAhus();
+            ahusScoreDisplay.textContent = score;
+            let result, interp;
+            if (score >= 7) { result = '🔴 VERY HIGH aHUS probability (≥7)'; interp = 'Score ≥7: aHUS very likely. Urgent C5 blockade and genetic testing recommended.'; }
+            else if (score >= 5) { result = '🟠 HIGH aHUS probability (5-6)'; interp = 'Score 5-6: aHUS likely. Strongly consider complement blockade and genetic workup.'; }
+            else if (score >= 3) { result = '🟡 INTERMEDIATE (3-4)'; interp = 'Score 3-4: aHUS possible. Consider additional criteria (kidney biopsy, complement genetics).'; }
+            else { result = '🟢 LOW aHUS probability (≤2)'; interp = 'Score ≤2: features suggest other cause of hypertensive emergency or TMA.'; }
+            ahusResult.textContent = result;
+            ahusInterp.innerHTML = `<strong>📌 interpretation:</strong> ${interp}`;
+        }
+
+        function updateAll() {
+            updateFrench();
+            updatePlasmic();
+            updateAhus();
+        }
+
+        // --- Save score ---
+        function saveScore() {
+            const name = patientName.value || 'Unnamed';
+            const mrn = patientMRN.value || 'N/A';
+            const dob = patientDOB.value || 'N/A';
+            const sex = patientSex.value || 'N/A';
+            const location = patientLocation.value || 'N/A';
+            const date = patientDate.value || new Date().toLocaleDateString();
+            
+            const french = computeFrench();
+            const plasmic = computePlasmic();
+            const ahus = computeAhus();
+            
+            const entry = {
+                name, mrn, dob, sex, location, date,
+                french, plasmic, ahus,
+                frenchInterpretation: frenchResult.textContent,
+                plasmicInterpretation: plasmicResult.textContent,
+                ahusInterpretation: ahusResult.textContent,
+                unit: currentUnit
+            };
+            
+            let saved = JSON.parse(localStorage.getItem('ahusSavedScores') || '[]');
+            saved.unshift(entry);
+            localStorage.setItem('ahusSavedScores', JSON.stringify(saved));
+            renderSavedScores();
+        }
+
+        function renderSavedScores() {
+            const saved = JSON.parse(localStorage.getItem('ahusSavedScores') || '[]');
+            if (saved.length === 0) {
+                savedScoresSection.style.display = 'none';
+                return;
+            }
+            savedScoresSection.style.display = 'block';
+            savedScoresList.innerHTML = saved.map((s, i) => `
+                <div class="saved-score-item">
+                    <strong>${s.name}</strong> (${s.mrn}) · ${s.date} · ${s.sex} · ${s.location}<br>
+                    <span style="font-size:0.85rem;">French: ${s.french} (${s.frenchInterpretation}) · PLASMIC: ${s.plasmic} (${s.plasmicInterpretation}) · aHUS: ${s.ahus} (${s.ahusInterpretation})</span>
+                    <span style="float:right; color:#888; cursor:pointer;" onclick="deleteSaved(${i})" title="Delete">✕</span>
+                </div>
+            `).join('');
+        }
+
+        window.deleteSaved = function(index) {
+            let saved = JSON.parse(localStorage.getItem('ahusSavedScores') || '[]');
+            saved.splice(index, 1);
+            localStorage.setItem('ahusSavedScores', JSON.stringify(saved));
+            renderSavedScores();
+        };
+
+        // --- Print ---
+        function printPage() {
+            window.print();
+        }
+
+        // --- Event listeners ---
+        unitButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (btn.dataset.unit !== currentUnit) updateUnits(btn.dataset.unit);
+            });
+        });
+        
+        document.getElementById('updateAllBtn').addEventListener('click', updateAll);
+        document.getElementById('saveScoreBtn').addEventListener('click', saveScore);
+        document.getElementById('printBtn').addEventListener('click', printPage);
+        document.getElementById('clearSavedBtn').addEventListener('click', () => {
+            localStorage.removeItem('ahusSavedScores');
+            renderSavedScores();
+        });
+        
+        document.getElementById('resetAllBtn').addEventListener('click', () => {
+            frenchCr.value='1'; frenchPlt.value='1'; frenchUpcr.value='1';
+            plasmicPlt.value='1'; plasmicHemolysis.value='1'; plasmicCancer.value='1';
+            plasmicTransplant.value='1'; plasmicMcv.value='1'; plasmicInr.value='1'; plasmicCr.value='1';
+            ahusSex.value='0'; ahusAge.value='0'; ahusFam.value='0'; ahusLvh.value='0';
+            ahusDialysis.value='0'; ahusC3.value='0'; ahusRapid.value='0'; ahusFactor.value='0';
+            updateAll();
+        });
+        
+        allSelects.forEach(sel => sel.addEventListener('change', updateAll));
+        
+        // Initialize
+        updateUnits('us');
+        renderSavedScores();
+    })();
+</script>
+</body>
+</html>
